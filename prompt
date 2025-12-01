@@ -1,0 +1,90 @@
+Deploy TRIPLE V:RusT3 synth to Cloudflare Pages.
+
+## Context
+This is a web-based synthesizer (React/TypeScript/Vite) located at:
+/mnt/user-data/outputs/triple-vrust3-refactor/
+
+The refactored files need to be integrated into the existing repo and deployed.
+
+## Tasks
+
+### 1. Clone and integrate
+```bash
+git clone https://github.com/PuraPiedra/3V-RusT3.git
+cd triple-vrust3
+```
+
+Copy these refactored files into the project:
+- /mnt/user-data/outputs/triple-vrust3-refactor/presets.ts → src/presets.ts
+- /mnt/user-data/outputs/triple-vrust3-refactor/components/Display.tsx → src/components/Display.tsx
+- /mnt/user-data/outputs/triple-vrust3-refactor/components/DrumMachine.tsx → src/components/DrumMachine.tsx
+- /mnt/user-data/outputs/triple-vrust3-refactor/components/MidiSettings.tsx → src/components/MidiSettings.tsx
+- /mnt/user-data/outputs/triple-vrust3-refactor/services/drumEngine.ts → src/services/drumEngine.ts
+- /mnt/user-data/outputs/triple-vrust3-refactor/services/midiService.ts → src/services/midiService.ts
+- /mnt/user-data/outputs/triple-vrust3-refactor/types.ts → src/types.ts
+
+### 2. Remove Gemini completely
+- Delete src/services/geminiService.ts
+- Remove any imports/references to geminiService
+- Remove GEMINI_API_KEY from .env and vite.config.ts
+- The Display.tsx already uses local presets, no AI needed
+
+### 3. Update package.json
+Ensure these scripts exist:
+```json
+"scripts": {
+  "dev": "vite",
+  "build": "tsc && vite build",
+  "preview": "vite preview"
+}
+```
+
+### 4. Build and deploy
+```bash
+npm install
+npm run build
+npx wrangler pages deploy dist --project-name=triple-vrust3
+```
+
+### 5. Add footer credit
+In the main App.tsx or layout, add footer:
+```tsx
+<footer className="text-center text-[10px] text-[#444] py-2">
+  Built by <a href="https://triplevision.it" target="_blank" className="text-[#66ccff] hover:underline">TRIPLEVISION</a> | 
+  <a href="https://github.com/[USERNAME]/triple-vrust3" target="_blank" className="text-[#666] hover:text-white ml-2">GitHub</a>
+</footer>
+```
+
+### 6. Create GitHub README.md
+```markdown
+# TRIPLE V:RusT3 🎹
+
+Web-based synthesizer inspired by Access Virus TI2.
+
+## Features
+- Polyphonic synth with 2 oscillators
+- 909-style drum machine with ProCo RAT emulation
+- Acid 303 module
+- Full MIDI support (Clock IN/OUT, CC Learn, routing)
+- 40+ handcrafted presets (Leads, Bass, Pads, Plucks, Arps)
+- 100% browser-based, no backend required
+
+## Tech Stack
+React, TypeScript, Web Audio API, Tailwind CSS
+
+## Live Demo
+[https://triple-vrust3.pages.dev](https://triple-vrust3.pages.dev)
+
+## License
+MIT
+
+---
+Made with 🔥 by [TRIPLEVISION](https://triplevision.it)
+```
+
+### 7. Verify deployment
+After deploy, test:
+- [ ] Synth plays sound
+- [ ] Preset browser works
+- [ ] Drum machine triggers
+- [ ] MIDI devices detected (if connected)
